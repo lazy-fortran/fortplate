@@ -6,15 +6,15 @@ and run it. Every milestone keeps `fortplate check` usable in CI and in `fo`.
 
 ## P1: types and procedures
 
-- [ ] Tokenizer for free-form source: strings, comments, continuation lines,
+- [x] Tokenizer for free-form source: strings, comments, continuation lines,
       `!` and `&` inside strings.
-- [ ] `template name(args) ... end template` with `type, deferred :: T` and
+- [x] `template name(args) ... end template` with `type, deferred :: T` and
       deferred constants (`integer, constant :: k`), so one template covers
       every kind.
-- [ ] `instantiate name(actuals), only: local => remote, ...` at module scope,
+- [x] `instantiate name(actuals), only: local => remote, ...` at module scope,
       one generated module per instantiation, names suffixed where `only:`
       gives none.
-- [ ] `expand` and `check` with exact error positions in the `.f90t` file.
+- [x] `expand` and `check` with exact error positions in the `.f90t` file.
 
 Acceptance: fortstd's vector and hash map templates expand to modules that
 gfortran 16 and LFortran compile without warnings at `-std=f2018`, and `check`
