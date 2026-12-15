@@ -3,7 +3,8 @@ program test_fortplate
     !! -std=f2018 and run: a vector over a deferred type, a kind given by a
     !! deferred constant, two instantiations in one module, a template used
     !! from another file. `check` fails after a template edit, and errors name
-    !! the file and line.
+    !! the file and line. The actual arguments' kinds come from the
+    !! instantiating module's uses, not the template's.
     use fortplate, only: fortplate_run
     use fortplate_source, only: line_t, write_lines
     implicit none
@@ -51,7 +52,6 @@ contains
         character(len=80), allocatable :: src(:)
         src = [character(80) :: &
             "module vector_m", &
-            "    use iso_fortran_env, only: int64, real64", &
             "    implicit none", &
             "    template vector_tmpl(T, k)", &
             "        type, deferred :: T", &
@@ -82,7 +82,6 @@ contains
         call put(dir // "/tmpl/vector.f90t", vector_source(""))
         call put(dir // "/tmpl/use.f90t", [character(80) :: &
             "module vectors", &
-            "    use vector_m", &
             "    use iso_fortran_env, only: int64, real64", &
             "    implicit none", &
             "    instantiate vector_tmpl(integer, int64), &", &

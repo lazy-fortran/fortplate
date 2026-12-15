@@ -205,6 +205,7 @@ contains
         type(template_t), intent(in) :: templates(:)
         logical, intent(inout) :: ok
         type(pending_t), allocatable :: pend(:)
+        type(line_t), allocatable :: host_uses(:)
         logical, allocatable :: drop(:)
         character(len=:), allocatable :: s, host
         integer :: k, j, count, line, module_line
@@ -218,6 +219,7 @@ contains
         host = ""
         count = 0
         module_line = 0
+        allocate (host_uses(0))
         k = 0
         do while (k < size(u%stmts))
             k = k + 1
@@ -226,6 +228,12 @@ contains
                 host = trim(adjustl(s(7:)))
                 module_line = u%stmts(k)%first
                 count = 0
+                deallocate (host_uses)
+                allocate (host_uses(0))
+            else if (starts_word(s, "use")) then
+                do j = u%stmts(k)%first, u%stmts(k)%last
+                    call push(host_uses, u%lines(j)%s)
+                end do
             else if (is_template_header(s)) then
                 do j = k + 1, size(u%stmts)
                     if (starts_word(u%stmts(j)%text, "end template") .or. &
@@ -239,8 +247,8 @@ contains
                     return
                 end if
                 count = count + 1
-                call instantiate(u, k, host, count, templates, pend(module_line)%gen, &
-                    pend(module_line)%uses, ok)
+                call instantiate(u, k, host, host_uses, count, templates, &
+                    pend(module_line)%gen, pend(module_line)%uses, ok)
                 if (.not. ok) return
                 drop(u%stmts(k)%first:u%stmts(k)%last) = .true.
             end if
@@ -256,11 +264,15 @@ contains
         end do
     end subroutine expand_unit
 
-    subroutine instantiate(u, k, host, count, templates, gen, uses, ok)
+    subroutine instantiate(u, k, host, host_uses, count, templates, gen, uses, ok)
         !! The module for instantiate statement `k` and the use statement of it.
+        !! It uses what the template's module uses and what the instantiating
+        !! module uses before the statement, where the actual arguments' names
+        !! come from.
         type(unit_t), intent(in) :: u
         integer, intent(in) :: k, count
         character(*), intent(in) :: host
+        type(line_t), intent(in) :: host_uses(:)
         type(template_t), intent(in) :: templates(:)
         type(line_t), allocatable, intent(inout) :: gen(:), uses(:)
         logical, intent(inout) :: ok
@@ -308,6 +320,9 @@ contains
             base_name(templates(t)%file) // ".f90t")
         do j = 1, size(templates(t)%uses)
             call push(gen, templates(t)%uses(j)%s)
+        end do
+        do j = 1, size(host_uses)
+            call push(gen, host_uses(j)%s)
         end do
         call push(gen, "    implicit none")
         do j = 1, size(templates(t)%body)
