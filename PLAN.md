@@ -38,6 +38,12 @@ function sorts as the hand-written version does.
 Acceptance: a project outside lazy-fortran adds one template and builds with
 plain fpm.
 
+## Not planned: traits
+
+[Traits](https://github.com/difference-scheme/Traits-for-Fortran) create a version of a procedure at its call, from the types of
+the arguments. fortplate replaces names and knows no types, so this belongs to a compiler. They are not part of the
+Fortran 2028 draft. Requirements (P2) say what a type has to offer and are part of it.
+
 ## Open
 
 - Whether LFortran's own template support can compile the `.f90t` files
